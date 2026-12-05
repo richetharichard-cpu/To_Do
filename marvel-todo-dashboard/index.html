@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="stark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S.T.A.R.K. // Avengers Mission Control — To-Do & Activity Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="hud-backdrop" aria-hidden="true">
+    <div class="hud-grid"></div>
+    <div class="hud-scanline"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Command Header -->
+    <header class="command-header">
+      <div class="brand-cluster">
+        <div class="arc-reactor-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="44" height="44">
+            <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="10 5" opacity="0.7" />
+            <circle cx="32" cy="32" r="20" fill="none" stroke="currentColor" stroke-width="2.5" />
+            <polygon points="32,15 47,41 17,41" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="32" cy="32" r="6" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-kicker">AVENGERS INITIATIVE // PROTOCOL v4.2</div>
+          <h1>S.T.A.R.K. MISSION CONTROL</h1>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Avenger Rank Progress -->
+        <div class="rank-widget" id="rankWidget" title="Earn XP by completing missions">
+          <div class="rank-meta">
+            <span class="rank-badge" id="rankBadge">LVL 1 • RECRUIT</span>
+            <span class="rank-xp" id="rankXpText">0 / 500 XP</span>
+          </div>
+          <div class="rank-bar-track">
+            <div class="rank-bar-fill" id="rankBarFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Theme Switcher -->
+        <div class="theme-switcher" role="group" aria-label="HUD Theme">
+          <label for="themeSelect" class="sr-only">Select Marvel Theme</label>
+          <select id="themeSelect" class="hud-select compact" title="Switch Marvel HUD Theme">
+            <option value="stark">Stark HUD (Iron Man)</option>
+            <option value="wakanda">Wakanda Tech (Black Panther)</option>
+            <option value="shield">S.H.I.E.L.D. Tactical (Cap)</option>
+            <option value="gamma">Gamma Lab (Hulk)</option>
+          </select>
+        </div>
+
+        <!-- Audio Toggle -->
+        <button type="button" id="soundToggleBtn" class="icon-btn" title="Toggle HUD Sound Effects" aria-pressed="true">
+          <svg id="soundIconOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <!-- Primary CTA -->
+        <button type="button" id="openNewMissionBtn" class="btn btn-primary">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New Mission</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary View Navigation -->
+    <nav class="main-nav" aria-label="Primary Views">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" aria-controls="view-missions" id="tabMissions" class="nav-tab active" data-view="missions">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 11l3 3L22 4"></path>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+          </svg>
+          <span>Mission Board</span>
+          <span class="tab-pill" id="navActiveCount">0</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="view-dashboard" id="tabDashboard" class="nav-tab" data-view="dashboard">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+            <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+            <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+            <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+          </svg>
+          <span>Activity Completed Dashboard</span>
+          <span class="tab-pill accent" id="navCompletedCount">0</span>
+        </button>
+      </div>
+
+      <div class="nav-status-readout">
+        <span class="status-dot"></span>
+        <span id="liveClock">J.A.R.V.I.S. ONLINE</span>
+      </div>
+    </nav>
+
+    <!-- VIEW 1: MISSION BOARD (TO-DO LIST) -->
+    <main id="view-missions" class="view-section active" role="tabpanel" aria-labelledby="tabMissions">
+      <!-- Live Mini Telemetry Strip -->
+      <section class="telemetry-strip" aria-label="Mission Summary">
+        <div class="mini-stat-card">
+          <span class="mini-stat-label">ACTIVE MISSIONS</span>
+          <strong class="mini-stat-value" id="stripActive">0</strong>
+        </div>
+        <div class="mini-stat-card">
+          <span class="mini-stat-label">COMPLETED</span>
+          <strong class="mini-stat-value success" id="stripCompleted">0</strong>
+        </div>
+        <div class="mini-stat-card">
+          <span class="mini-stat-label">COMPLETION RATE</span>
+          <strong class="mini-stat-value" id="stripRate">0%</strong>
+        </div>
+        <div class="mini-stat-card">
+          <span class="mini-stat-label">STREAK</span>
+          <strong class="mini-stat-value gold" id="stripStreak">0d</strong>
+        </div>
+        <button type="button" id="jumpDashboardBtn" class="mini-stat-cta">
+          <span>Open Activity Dashboard</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </section>
+
+      <!-- Quick Mission Composer -->
+      <section class="hud-panel quick-composer" aria-label="Quick Add Mission">
+        <form id="quickAddForm" class="quick-form">
+          <div class="quick-input-wrap">
+            <span class="quick-prefix">&gt;_</span>
+            <input
+              type="text"
+              id="quickTitleInput"
+              class="hud-input"
+              placeholder="Deploy quick mission directive (e.g., 'Calibrate Mark LXXXV repulsors')..."
+              maxlength="140"
+              required
+            />
+          </div>
+          <div class="quick-options">
+            <select id="quickDivisionSelect" class="hud-select" aria-label="Hero Division">
+              <option value="stark">Iron Man • Stark Tech</option>
+              <option value="shield">Cap • S.H.I.E.L.D.</option>
+              <option value="wakanda">Black Panther • Wakanda</option>
+              <option value="asgard">Thor • Asgard</option>
+              <option value="queens">Spider-Man • Queens</option>
+              <option value="sanctum">Dr. Strange • Sanctum</option>
+              <option value="gamma">Hulk • Gamma Lab</option>
+            </select>
+            <select id="quickPrioritySelect" class="hud-select" aria-label="Threat Level">
+              <option value="omega">Omega (Critical)</option>
+              <option value="alpha" selected>Alpha (High)</option>
+              <option value="beta">Beta (Medium)</option>
+              <option value="standard">Standard (Low)</option>
+            </select>
+            <input type="date" id="quickDueDateInput" class="hud-input date-input" aria-label="Due Date" />
+            <button type="submit" class="btn btn-primary">Deploy</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Filter & Search Bar -->
+      <section class="filter-bar" aria-label="Mission Filters">
+        <div class="status-pills" role="group" aria-label="Filter by Status">
+          <button type="button" class="filter-pill active" data-status="all">All <span class="count" id="countAll">0</span></button>
+          <button type="button" class="filter-pill" data-status="active">Active <span class="count" id="countActive">0</span></button>
+          <button type="button" class="filter-pill" data-status="completed">Completed <span class="count" id="countCompleted">0</span></button>
+          <button type="button" class="filter-pill danger" data-status="overdue">Overdue <span class="count" id="countOverdue">0</span></button>
+        </div>
+
+        <div class="filter-controls">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="search" id="searchInput" class="hud-input" placeholder="Search missions..." aria-label="Search missions" />
+          </div>
+
+          <select id="filterDivisionSelect" class="hud-select" aria-label="Filter by Hero Division">
+            <option value="all">All Divisions</option>
+            <option value="stark">Iron Man • Stark Tech</option>
+            <option value="shield">Cap • S.H.I.E.L.D.</option>
+            <option value="wakanda">Black Panther • Wakanda</option>
+            <option value="asgard">Thor • Asgard</option>
+            <option value="queens">Spider-Man • Queens</option>
+            <option value="sanctum">Dr. Strange • Sanctum</option>
+            <option value="gamma">Hulk • Gamma Lab</option>
+          </select>
+
+          <select id="filterPrioritySelect" class="hud-select" aria-label="Filter by Threat Level">
+            <option value="all">All Threats</option>
+            <option value="omega">Omega (Critical)</option>
+            <option value="alpha">Alpha (High)</option>
+            <option value="beta">Beta (Medium)</option>
+            <option value="standard">Standard (Low)</option>
+          </select>
+
+          <select id="sortSelect" class="hud-select" aria-label="Sort Missions">
+            <option value="newest">Sort: Newest</option>
+            <option value="priority">Sort: Threat Level</option>
+            <option value="dueDate">Sort: Due Date</option>
+            <option value="title">Sort: Title A-Z</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Mission Cards List -->
+      <section id="missionListContainer" class="mission-list" aria-live="polite"></section>
+
+      <!-- Empty State -->
+      <section id="emptyMissionsState" class="empty-state hidden">
+        <div class="empty-emblem">
+          <svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="32" cy="32" r="24" opacity="0.4"></circle>
+            <path d="M22 32l7 7 14-14"></path>
+          </svg>
+        </div>
+        <h3>No Missions Match Your Scanner</h3>
+        <p>Adjust active filters or deploy a new mission directive to get started.</p>
+        <div class="empty-actions">
+          <button type="button" id="resetFiltersBtn" class="btn btn-secondary">Clear Filters</button>
+          <button type="button" id="emptyNewMissionBtn" class="btn btn-primary">Create Mission</button>
+        </div>
+      </section>
+
+      <!-- Bottom Utility Toolbar -->
+      <footer class="board-footer">
+        <div class="footer-info">
+          <span id="visibleCountLabel">Showing 0 missions</span>
+        </div>
+        <div class="footer-actions">
+          <button type="button" id="clearCompletedBtn" class="btn btn-ghost">Clear Completed</button>
+          <button type="button" id="exportJsonBtn" class="btn btn-ghost">Export JSON</button>
+          <label class="btn btn-ghost file-btn">
+            Import JSON
+            <input type="file" id="importJsonInput" accept="application/json" class="sr-only" />
+          </label>
+          <button type="button" id="resetDemoBtn" class="btn btn-ghost danger-text">Load Demo Missions</button>
+        </div>
+      </footer>
+    </main>
+
+    <!-- VIEW 2: ACTIVITY COMPLETED DASHBOARD -->
+    <section id="view-dashboard" class="view-section hidden" role="tabpanel" aria-labelledby="tabDashboard">
+      <div class="dashboard-header">
+        <div>
+          <div class="section-kicker">J.A.R.V.I.S. TELEMETRY // COMPLETED OPERATIONS</div>
+          <h2>Activity Completed Dashboard</h2>
+        </div>
+        <div class="dashboard-range-group" role="group" aria-label="Chart Timeframe">
+          <button type="button" class="range-btn active" data-days="7">7 Days</button>
+          <button type="button" class="range-btn" data-days="14">14 Days</button>
+          <button type="button" class="range-btn" data-days="30">30 Days</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards Grid -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">MISSIONS COMPLETED</span>
+            <span class="kpi-chip success" id="kpiTodayDelta">+0 today</span>
+          </div>
+          <div class="kpi-main">
+            <strong class="kpi-number" id="kpiTotalCompleted">0</strong>
+            <span class="kpi-sub" id="kpiTotalOutOf">of 0 total missions</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">COMPLETION RATE</span>
+            <span class="kpi-chip" id="kpiPendingLeft">0 active</span>
+          </div>
+          <div class="kpi-main with-ring">
+            <strong class="kpi-number" id="kpiCompletionRate">0%</strong>
+            <div class="mini-ring" id="kpiRateRing" aria-hidden="true"></div>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">ACTIVE STREAK</span>
+            <span class="kpi-chip gold" id="kpiBestStreak">Best: 0d</span>
+          </div>
+          <div class="kpi-main">
+            <strong class="kpi-number" id="kpiCurrentStreak">0 Days</strong>
+            <span class="kpi-sub" id="kpiStreakNote">Complete a mission today to extend</span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">TACTICAL XP EARNED</span>
+            <span class="kpi-chip accent" id="kpiRankTitle">RECRUIT</span>
+          </div>
+          <div class="kpi-main">
+            <strong class="kpi-number" id="kpiTotalXp">0 XP</strong>
+            <span class="kpi-sub" id="kpiNextRankNote">500 XP to next rank</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="charts-grid">
+        <!-- Activity Completed Bar Chart -->
+        <article class="hud-panel chart-card wide">
+          <div class="panel-header">
+            <div>
+              <h3>Daily Activity Completed</h3>
+              <p class="panel-sub" id="dailyChartSubtitle">Completed missions &amp; XP earned over the last 7 days</p>
+            </div>
+            <div class="chart-legend-inline">
+              <span class="legend-dot primary"></span> Missions Completed
+            </div>
+          </div>
+          <div class="chart-body" id="dailyActivityChart"></div>
+        </article>
+
+        <!-- Division Breakdown Donut Chart -->
+        <article class="hud-panel chart-card">
+          <div class="panel-header">
+            <div>
+              <h3>Completed by Hero Division</h3>
+              <p class="panel-sub">Share of resolved operations per squad</p>
+            </div>
+          </div>
+          <div class="donut-layout">
+            <div class="donut-wrap" id="divisionDonutChart"></div>
+            <div class="donut-legend" id="divisionDonutLegend"></div>
+          </div>
+        </article>
+
+        <!-- Threat Level Clearance -->
+        <article class="hud-panel chart-card">
+          <div class="panel-header">
+            <div>
+              <h3>Threat Level Clearance</h3>
+              <p class="panel-sub">Completed vs. total missions by severity</p>
+            </div>
+          </div>
+          <div class="threat-bars" id="threatBreakdownChart"></div>
+        </article>
+
+        <!-- 30-Day Tactical Heatmap -->
+        <article class="hud-panel chart-card">
+          <div class="panel-header">
+            <div>
+              <h3>30-Day Activity Heatmap</h3>
+              <p class="panel-sub">Daily completion intensity across the past month</p>
+            </div>
+            <div class="heatmap-scale">
+              <span>Less</span>
+              <i class="hm-cell lvl-0"></i>
+              <i class="hm-cell lvl-1"></i>
+              <i class="hm-cell lvl-2"></i>
+              <i class="hm-cell lvl-3"></i>
+              <i class="hm-cell lvl-4"></i>
+              <span>More</span>
+            </div>
+          </div>
+          <div class="heatmap-grid" id="activityHeatmap"></div>
+        </article>
+      </div>
+
+      <!-- Completed Activity Log -->
+      <article class="hud-panel activity-log-panel">
+        <div class="panel-header wrap">
+          <div>
+            <h3>Completed Activity Log</h3>
+            <p class="panel-sub">Chronological ledger of accomplished missions and earned XP</p>
+          </div>
+          <div class="log-controls">
+            <div class="log-filter-pills" role="group" aria-label="Filter Completed Log">
+              <button type="button" class="log-filter-btn active" data-log-range="all">All Time</button>
+              <button type="button" class="log-filter-btn" data-log-range="today">Today</button>
+              <button type="button" class="log-filter-btn" data-log-range="week">Last 7 Days</button>
+            </div>
+            <input type="search" id="logSearchInput" class="hud-input compact" placeholder="Filter completed log..." aria-label="Filter completed log" />
+          </div>
+        </div>
+        <div id="completedActivityLog" class="activity-log-list"></div>
+      </article>
+    </section>
+  </div>
+
+  <!-- Mission Create / Edit Modal -->
+  <div id="missionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="missionModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">MISSION DIRECTIVE</span>
+          <h2 id="missionModalTitle">Deploy New Mission</h2>
+        </div>
+        <button type="button" id="closeMissionModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="missionModalForm" class="modal-body">
+        <input type="hidden" id="modalMissionId" />
+
+        <div class="form-group">
+          <label for="modalTitle">Mission Title <span class="req">*</span></label>
+          <input type="text" id="modalTitle" class="hud-input" placeholder="e.g., Reinforce Sokovia containment perimeter" maxlength="140" required />
+        </div>
+
+        <div class="form-group">
+          <label for="modalDescription">Tactical Brief</label>
+          <textarea id="modalDescription" class="hud-input textarea" rows="3" placeholder="Operational details, coordinates, or notes..."></textarea>
+        </div>
+
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="modalDivision">Hero Division</label>
+            <select id="modalDivision" class="hud-select">
+              <option value="stark">Iron Man • Stark Tech</option>
+              <option value="shield">Cap • S.H.I.E.L.D.</option>
+              <option value="wakanda">Black Panther • Wakanda</option>
+              <option value="asgard">Thor • Asgard</option>
+              <option value="queens">Spider-Man • Queens</option>
+              <option value="sanctum">Dr. Strange • Sanctum</option>
+              <option value="gamma">Hulk • Gamma Lab</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="modalPriority">Threat Level</label>
+            <select id="modalPriority" class="hud-select">
+              <option value="omega">Omega (Critical • +250 XP)</option>
+              <option value="alpha">Alpha (High • +150 XP)</option>
+              <option value="beta">Beta (Medium • +100 XP)</option>
+              <option value="standard">Standard (Low • +50 XP)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="modalDueDate">Target Deadline</label>
+            <input type="date" id="modalDueDate" class="hud-input" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Mission Checkpoints (Subtasks)</label>
+          <div class="subtask-adder">
+            <input type="text" id="modalSubtaskInput" class="hud-input" placeholder="Add checkpoint step..." maxlength="100" />
+            <button type="button" id="addModalSubtaskBtn" class="btn btn-secondary">Add</button>
+          </div>
+          <ul id="modalSubtaskList" class="modal-subtask-list"></ul>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelMissionModalBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveMissionBtn">Deploy Mission</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card small">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">CONFIRM PROTOCOL</span>
+          <h2 id="confirmModalTitle">Confirm Action</h2>
+        </div>
+        <button type="button" id="closeConfirmModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" class="confirm-message"></p>
+        <div class="modal-footer">
+          <button type="button" id="cancelConfirmBtn" class="btn btn-ghost">Cancel</button>
+          <button type="button" id="acceptConfirmBtn" class="btn btn-danger">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Chart Tooltip -->
+  <div id="chartTooltip" class="chart-tooltip hidden" role="tooltip"></div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script defer src="js/data.js"></script>
+  <script defer src="js/charts.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
